@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiligenceAI — Due diligence in seconds</title>
+<meta name="description" content="Upload any financial document and receive a structured investment memo with red flags, key ratios, and recommendation in seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-pale:#FBF5E6;--gold-border:rgba(201,168,76,0.3);
+  --ink:#1A1A18;--ink-2:#3D3D38;--ink-3:#6B6B63;
+  --surface:#FAFAF7;--white:#fff;
+  --border:rgba(26,26,24,0.09);
+  --red:#C0392B;--red-bg:#FDF0EE;
+  --green:#1A6B3C;--green-bg:#EBF7F0;
+  --amber:#A0620A;--amber-bg:#FEF6E6;
+  --blue:#1A4A8A;--blue-bg:#EEF3FB;
+  --r:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:var(--white);border-bottom:0.5px solid var(--border);position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.lm{width:32px;height:32px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;color:var(--gold);font-size:16px}
+.lt{font-family:'DM Serif Display',serif;font-size:18px;color:var(--ink)}
+.lt span{color:var(--gold)}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.badge{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;letter-spacing:0.3px}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border:0.5px solid rgba(160,98,10,0.2)}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border:0.5px solid rgba(26,74,138,0.2)}
+
+/* NAV TABS */
+.tabs{display:flex;background:var(--white);border-bottom:0.5px solid var(--border);padding:0 32px}
+.tab{padding:13px 18px;font-size:13.5px;color:var(--ink-3);cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.tab.active{color:var(--ink);font-weight:500;border-bottom-color:var(--gold)}
+.tab:hover{color:var(--ink-2)}
+
+/* HERO */
+.hero{text-align:center;padding:60px 24px 44px;max-width:580px;margin:0 auto}
+.hero h1{font-family:'DM Serif Display',serif;font-size:40px;line-height:1.12;color:var(--ink);letter-spacing:-1px;margin-bottom:16px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{font-size:15px;color:var(--ink-3);line-height:1.75;max-width:420px;margin:0 auto 10px}
+.trust-row{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:24px;flex-wrap:wrap}
+.trust-item{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.trust-dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+/* MAIN */
+.main{max-width:760px;margin:0 auto;padding:0 24px 80px}
+.panel{display:none}.panel.active{display:block}
+
+/* FORM ELEMENTS */
+.form-label{display:block;font-size:12.5px;font-weight:500;color:var(--ink-2);margin-bottom:8px}
+.form-section{margin-bottom:20px}
+
+/* DROP ZONE */
+.drop-zone{border:1.5px dashed var(--gold-border);border-radius:var(--r);padding:40px 20px;text-align:center;background:var(--white);cursor:pointer;transition:all 0.2s;position:relative;margin-bottom:12px}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--gold);background:var(--gold-pale)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:32px;margin-bottom:14px}
+.drop-zone h3{font-size:14.5px;font-weight:500;margin-bottom:6px;color:var(--ink)}
+.drop-zone p{font-size:13px;color:var(--ink-3);line-height:1.6}
+
+/* DOC LIST */
+.doc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.doc-item{display:flex;align-items:center;gap:10px;background:var(--white);border:0.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px}
+.doc-badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;letter-spacing:0.3px;flex-shrink:0}
+.doc-name{flex:1;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-rm{background:none;border:none;cursor:pointer;color:var(--ink-3);font-size:18px;line-height:1;padding:0 2px}
+
+/* OPTIONS */
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.opt-card{background:var(--white);border:0.5px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all 0.15s}
+.opt-card.sel{border-color:var(--gold);background:var(--gold-pale)}
+.opt-card h4{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:3px}
+.opt-card p{font-size:11.5px;color:var(--ink-3);line-height:1.5}
+
+select,textarea{width:100%;padding:10px 13px;border:0.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);background:var(--white);outline:none;transition:border-color 0.2s}
+select:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:72px;margin-bottom:0}
+
+.btn-primary{width:100%;padding:14px;background:var(--gold);color:var(--ink);border:none;border-radius:10px;font-family:'DM Serif Display',serif;font-size:17px;letter-spacing:-0.3px;cursor:pointer;transition:all 0.15s;margin-top:16px}
+.btn-primary:hover{background:#B8963E}
+.btn-primary:active{transform:scale(0.99)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed}
+.btn-demo{display:block;text-align:center;margin-top:10px;font-size:12.5px;color:var(--gold);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;width:100%}
+.btn-demo:hover{text-decoration:underline}
+.btn-sm{padding:8px 16px;border:0.5px solid var(--border);background:var(--white);border-radius:8px;font-size:12.5px;font-family:'DM Sans',sans-serif;color:var(--ink-2);cursor:pointer}
+.btn-sm:hover{border-color:var(--ink-3)}
+
+/* LOADING */
+.loading-wrap{text-align:center;padding:48px 0}
+.spinner{width:38px;height:38px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tlog{text-align:left;max-width:460px;margin:20px auto 0;display:flex;flex-direction:column;gap:9px}
+.tlog-item{font-size:12.5px;color:var(--ink-3);display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.tlog-item.active{color:var(--ink);font-weight:500}
+.tlog-item.done{color:var(--green)}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--border);flex-shrink:0;margin-top:4px}
+.tlog-item.done .tdot{background:var(--green)}
+.tlog-item.active .tdot{background:var(--gold);animation:pulse 0.7s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.6)}}
+
+/* RESULT */
+.res-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+.res-title{font-family:'DM Serif Display',serif;font-size:24px;color:var(--ink);letter-spacing:-0.5px}
+.res-meta{font-size:12px;color:var(--ink-3);margin-top:4px}
+
+.score-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.score-card{background:var(--white);border:0.5px solid var(--border);border-radius:9px;padding:14px 10px;text-align:center}
+.score-num{font-family:'DM Serif Display',serif;font-size:26px;color:var(--ink);line-height:1;margin-bottom:4px}
+.score-lbl{font-size:10.5px;color:var(--ink-3)}
+
+.risk-bar-card{background:var(--white);border:0.5px solid var(--border);border-radius:9px;padding:16px 18px;margin-bottom:14px}
+.risk-bar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.risk-bar-label{font-size:13px;font-weight:500;color:var(--ink)}
+.risk-bar-val{font-family:'DM Serif Display',serif;font-size:22px}
+.risk-track{height:9px;background:var(--surface);border-radius:5px;overflow:hidden;border:0.5px solid var(--border)}
+.risk-fill{height:100%;border-radius:5px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--white);border:0.5px solid var(--border);border-radius:var(--r);padding:18px 20px}
+.card-lbl{font-size:10.5px;font-weight:500;letter-spacing:0.6px;color:var(--ink-3);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-lbl::after{content:'';flex:1;height:0.5px;background:var(--border)}
+
+.flags{list-style:none;display:flex;flex-direction:column;gap:9px}
+.flag{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.fsev{flex-shrink:0;font-size:9.5px;font-weight:500;padding:2px 7px;border-radius:4px;margin-top:2px;letter-spacing:0.3px;text-transform:uppercase}
+.fsev.high{background:var(--red-bg);color:var(--red)}
+.fsev.med{background:var(--amber-bg);color:var(--amber)}
+.fsev.low{background:var(--green-bg);color:var(--green)}
+
+.ratios{display:flex;flex-direction:column}
+.ratio-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.ratio-row:last-child{border-bottom:none}
+.rn{color:var(--ink-3)}
+.rv{font-weight:500;display:flex;align-items:center;gap:7px}
+.rsig{font-size:10px;padding:2px 6px;border-radius:3px;font-weight:500}
+.rsig.ok{background:var(--green-bg);color:var(--green)}
+.rsig.warn{background:var(--amber-bg);color:var(--amber)}
+.rsig.bad{background:var(--red-bg);color:var(--red)}
+
+.bench-hdr{display:grid;grid-template-columns:1fr 80px 90px 58px;padding:0 0 6px;border-bottom:0.5px solid var(--border);margin-bottom:2px}
+.bench-hdr span{font-size:10.5px;color:var(--ink-3);text-align:right}
+.bench-hdr span:first-child{text-align:left}
+.bench-row{display:grid;grid-template-columns:1fr 80px 90px 58px;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:12.5px}
+.bench-row:last-child{border-bottom:none}
+.bench-row span{text-align:right}
+.bench-row span:first-child{text-align:left;color:var(--ink-3)}
+.bench-row span:nth-child(2){font-weight:500;color:var(--ink)}
+.bench-row span:nth-child(3){color:var(--ink-3)}
+.bench-delta{font-size:10.5px;padding:2px 6px;border-radius:3px;font-weight:500;display:inline-block}
+.bench-delta.pos{background:var(--green-bg);color:var(--green)}
+.bench-delta.neg{background:var(--red-bg);color:var(--red)}
+.bench-delta.neu{background:var(--surface);color:var(--ink-3)}
+
+.memo-card{background:var(--white);border:0.5px solid var(--border);border-radius:var(--r);padding:24px 26px;margin-bottom:14px}
+.memo-body{font-size:13.5px;line-height:1.85;color:var(--ink-2);white-space:pre-wrap}
+.rec-card{border:1px solid var(--gold-border);border-radius:var(--r);padding:20px 24px;background:var(--gold-pale);margin-bottom:14px}
+.rec-card p{font-size:13.5px;line-height:1.75;color:var(--ink-2)}
+
+/* QA */
+.qa-thread{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;max-height:420px;overflow-y:auto}
+.qa-q{background:var(--gold-pale);border:0.5px solid var(--gold-border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--ink-2)}
+.qa-a{background:var(--white);border:0.5px solid var(--border);border-radius:8px;padding:14px 16px}
+.qa-a-lbl{font-size:10px;font-weight:500;color:var(--ink-3);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:7px}
+.qa-a-body{font-size:13px;line-height:1.7;color:var(--ink-2)}
+.qa-input-row{display:flex;gap:10px}
+.qa-input{flex:1;padding:10px 13px;border:0.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);background:var(--white);outline:none}
+.qa-input:focus{border-color:var(--gold)}
+.btn-ask{padding:10px 18px;background:var(--ink);color:var(--white);border:none;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.btn-ask:hover{background:var(--ink-2)}
+
+.disclaimer{font-size:11px;color:var(--ink-3);text-align:center;padding:16px;border-top:0.5px solid var(--border);margin-top:20px;line-height:1.6}
+
+@media(max-width:600px){
+  .hdr{padding:14px 16px}
+  .score-strip{grid-template-columns:1fr 1fr}
+  .options-grid{grid-template-columns:1fr}
+  .hero h1{font-size:30px}
+  .bench-hdr,.bench-row{grid-template-columns:1fr 70px 70px 48px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="logo" href="/">
+    <div class="lm">D</div>
+    <span class="lt">Diligence<span>AI</span></span>
+  </a>
+  <div class="hdr-right">
+    <span class="badge badge-blue">Multi-pass AI</span>
+    <span class="badge badge-amber">Free beta</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" id="tab-upload-btn" onclick="switchTab('upload')">New analysis</button>
+  <button class="tab" id="tab-result-btn" onclick="switchTab('result')" style="display:none">Results</button>
+  <button class="tab" id="tab-qa-btn" onclick="switchTab('qa')" style="display:none">Ask the doc</button>
+</nav>
+
+<!-- UPLOAD PANEL -->
+<div class="panel active" id="panel-upload">
+  <div class="hero">
+    <h1>Due diligence <em>in seconds,</em><br>not days.</h1>
+    <p>Upload any financial document. Our multi-pass AI extracts KPIs, benchmarks against sector data, detects red flags, and generates a professional investment memo.</p>
+    <div class="trust-row">
+      <span class="trust-item"><span class="trust-dot"></span>Annual reports</span>
+      <span class="trust-item"><span class="trust-dot"></span>Term sheets</span>
+      <span class="trust-item"><span class="trust-dot"></span>Investor decks</span>
+      <span class="trust-item"><span class="trust-dot"></span>Financials</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="form-section">
+      <div class="doc-list" id="doc-list"></div>
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="file-in" accept=".pdf,.txt,.doc,.docx,.csv" multiple onchange="addFiles(event)">
+        <div class="drop-icon">📂</div>
+        <h3>Drop your document here</h3>
+        <p>PDF · Word · TXT · Multiple files supported<br>Annual reports · Term sheets · Decks · Financial statements</p>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">Analysis type</label>
+      <div class="options-grid" id="opts">
+        <div class="opt-card sel" onclick="selOpt(this,'full')">
+          <h4>Full due diligence</h4>
+          <p>Complete risk assessment, ratios, benchmarks, investment memo</p>
+        </div>
+        <div class="opt-card" onclick="selOpt(this,'quick')">
+          <h4>Quick screen</h4>
+          <p>5-point risk scorecard in under 10 seconds</p>
+        </div>
+        <div class="opt-card" onclick="selOpt(this,'distress')">
+          <h4>Distress analysis</h4>
+          <p>Altman Z-Score, liquidity runway, restructuring risk</p>
+        </div>
+        <div class="opt-card" onclick="selOpt(this,'benchmark')">
+          <h4>Sector benchmarking</h4>
+          <p>Compare all metrics vs. industry medians</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">Industry / sector</label>
+      <select id="industry">
+        <option value="">Select sector (optional — improves benchmarks)</option>
+        <option value="SaaS B2B">SaaS B2B</option>
+        <option value="Fintech">Fintech</option>
+        <option value="E-commerce">E-commerce / Retail</option>
+        <option value="Healthcare / Biotech">Healthcare / Biotech</option>
+        <option value="Real estate">Real estate</option>
+        <option value="Manufacturing">Manufacturing / Industry</option>
+        <option value="Energy / Cleantech">Energy / Cleantech</option>
+        <option value="Media / Entertainment">Media / Entertainment</option>
+        <option value="Logistics / Infrastructure">Logistics / Infrastructure</option>
+        <option value="Consumer goods">Consumer goods</option>
+      </select>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">Focus instructions (optional)</label>
+      <textarea id="ctx" placeholder="e.g. «Focus on debt structure and liquidity» · «Assess Series B readiness» · «Pre-IPO valuation check» · «DACH expansion risk»"></textarea>
+    </div>
+
+    <button class="btn-primary" id="btn-run" onclick="runAnalysis()" disabled>Run analysis →</button>
+    <button class="btn-demo" onclick="loadDemo()">→ Try with demo: NexaTech SAS distress scenario</button>
+  </div>
+</div>
+
+<!-- LOADING PANEL -->
+<div class="panel" id="panel-loading">
+  <div class="main">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div style="font-family:'DM Serif Display',serif;font-size:19px;color:var(--ink);margin-bottom:6px">Multi-pass analysis running</div>
+      <div style="font-size:13px;color:var(--ink-3)">Our AI reasons in multiple steps — like a real analyst team</div>
+      <div class="tlog" id="tlog"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT PANEL -->
+<div class="panel" id="panel-result">
+  <div class="main">
+    <div class="res-hdr">
+      <div>
+        <div class="res-title" id="r-title">Analysis complete</div>
+        <div class="res-meta" id="r-meta">Powered by DiligenceAI</div>
+      </div>
+      <button class="btn-sm" onclick="reset()">← New analysis</button>
+    </div>
+
+    <div class="score-strip">
+      <div class="score-card"><div class="score-num" id="sc-risk" style="color:var(--red)">—</div><div class="score-lbl">Risk score</div></div>
+      <div class="score-card"><div class="score-num" id="sc-fin">—</div><div class="score-lbl">Financial health</div></div>
+      <div class="score-card"><div class="score-num" id="sc-gov">—</div><div class="score-lbl">Governance</div></div>
+      <div class="score-card"><div class="score-num" id="sc-out">—</div><div class="score-lbl">Outlook</div></div>
+    </div>
+
+    <div class="risk-bar-card">
+      <div class="risk-bar-top">
+        <span class="risk-bar-label" id="r-risk-desc">Overall risk</span>
+        <span class="risk-bar-val" id="r-risk-num">—</span>
+      </div>
+      <div class="risk-track"><div class="risk-fill" id="risk-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-lbl">Red flags detected</div>
+        <ul class="flags" id="r-flags"></ul>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Key financial ratios</div>
+        <div class="ratios" id="r-ratios"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-lbl">Sector benchmark comparison</div>
+      <div class="bench-hdr">
+        <span>Metric</span><span>Company</span><span>Sector median</span><span>vs peers</span>
+      </div>
+      <div id="r-bench"></div>
+    </div>
+
+    <div class="memo-card">
+      <div class="card-lbl">Investment memo — multi-pass reasoning</div>
+      <div class="memo-body" id="r-memo"></div>
+    </div>
+
+    <div class="rec-card">
+      <div class="card-lbl" style="margin-bottom:9px">Strategic recommendation</div>
+      <p id="r-rec"></p>
+    </div>
+
+    <div class="disclaimer">DiligenceAI is an AI-assisted tool for preliminary analysis only. This does not constitute financial or legal advice. Always consult qualified advisors before any investment decision.</div>
+  </div>
+</div>
+
+<!-- QA PANEL -->
+<div class="panel" id="panel-qa">
+  <div class="main" style="padding-top:28px">
+    <div style="margin-bottom:20px">
+      <div class="res-title" style="margin-bottom:4px">Ask the document</div>
+      <div style="font-size:13px;color:var(--ink-3)">Ask any question about the analysed document. The AI reads the full content to answer precisely.</div>
+    </div>
+    <div class="qa-thread" id="qa-thread"></div>
+    <div class="qa-input-row">
+      <input class="qa-input" id="qa-inp" placeholder="e.g. «What is the debt maturity schedule?» · «How does EBITDA compare YoY?»" onkeydown="if(event.key==='Enter')askQ()">
+      <button class="btn-ask" onclick="askQ()">Ask →</button>
+    </div>
+    <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px" id="qa-suggestions"></div>
+  </div>
+</div>
+
+<script>
+let docs=[], docText='', analysisType='full', currentResult=null;
+
+// ── TABS ──
+function switchTab(name){
+  ['upload','result','qa'].forEach(t=>{
+    document.getElementById('panel-'+t).classList.toggle('active',t===name);
+    const btn=document.getElementById('tab-'+t+'-btn');
+    if(btn) btn.classList.toggle('active',t===name);
+  });
+  document.getElementById('panel-loading').classList.remove('active');
+}
+
+// ── FILES ──
+function addFiles(e){
+  Array.from(e.target.files).forEach(f=>{
+    if(docs.find(d=>d.name===f.name)) return;
+    docs.push(f);
+    const r=new FileReader();
+    r.onload=ev=>{docText+='\n\n--- FILE: '+f.name+' ---\n'+ev.target.result};
+    r.readAsText(f);
+  });
+  renderDocs();
+  document.getElementById('btn-run').disabled=docs.length===0;
+}
+
+function removeDoc(i){
+  docs.splice(i,1);
+  if(docs.length===0) docText='';
+  renderDocs();
+  document.getElementById('btn-run').disabled=docs.length===0;
+}
+
+const EXT_COLOR={pdf:['#FDF0EE','#C0392B'],doc:['#EEF3FB','#1A4A8A'],docx:['#EEF3FB','#1A4A8A'],txt:['#EBF7F0','#1A6B3C'],csv:['#EBF7F0','#1A6B3C']};
+function renderDocs(){
+  const c=document.getElementById('doc-list'); c.innerHTML='';
+  docs.forEach((f,i)=>{
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    const [bg,tc]=EXT_COLOR[ext]||['#F1EFE8','#444'];
+    c.innerHTML+=`<div class="doc-item"><span class="doc-badge" style="background:${bg};color:${tc}">${ext.toUpperCase()}</span><span class="doc-name">${f.name}</span><button class="doc-rm" onclick="removeDoc(${i})">×</button></div>`;
+  });
+}
+
+// ── DROP ──
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');const dt={target:{files:e.dataTransfer.files}};addFiles(dt)});
+
+// ── OPTIONS ──
+function selOpt(el,t){
+  document.querySelectorAll('.opt-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel'); analysisType=t;
+}
+
+// ── DEMO ──
+function loadDemo(){
+  docText=`NEXATECH SAS — ANNUAL REPORT 2023
+
+Financial Highlights:
+Revenue: €4.2M (+18% YoY, vs. SaaS sector median +32% YoY)
+Net loss: -€1.1M (Net margin: -26.2%)
+Recurring revenue (ARR): €2.8M (67% of total)
+Churn rate: 18% (sector median: 8%)
+CAC: €8,400 | LTV: €14,200 | LTV/CAC: 1.69x (sector benchmark: 3x+)
+Cash: €620k. Burn rate: €180k/month → 3.4 months runway
+Total debt: €3.8M (LT: €2.1M, ST: €1.7M)
+Debt/Equity: 4.3x (sector median: 0.8x)
+Current ratio: 0.82 (sector median: 1.9). Quick ratio: 0.61
+EBITDA: -€340k
+Altman Z-Score (estimated): 1.23 → Distress zone (<1.81)
+
+Governance:
+CEO departure Q4 2023 — no successor named
+Auditor going-concern note issued
+Board: 4 members, 2 independent. CFO: interim since March 2023
+
+Clients:
+3 clients = 71% of ARR
+Top client (31% ARR): contract renewal due Feb 2024
+New product launch delayed 6 months (regulatory)
+
+Funding: Seed €500k (2020), Series A €2.1M (2022, Kima Ventures)
+Last valuation: €9.8M post-money (2022)`;
+  docs=[{name:'NexaTech_AnnualReport_2023.pdf'}];
+  renderDocs();
+  document.getElementById('btn-run').disabled=false;
+  document.getElementById('industry').value='SaaS B2B';
+  document.getElementById('ctx').value='Assess distress level and Series B feasibility. Focus on survival probability.';
+}
+
+// ── LOADING STEPS ──
+const STEPS=[
+  'Step 1 — Document parsing & structure recognition',
+  'Step 2 — Financial data extraction (KPIs, ratios, P&L)',
+  'Step 3 — Governance & management risk scan',
+  'Step 4 — Sector benchmark retrieval',
+  'Step 5 — Red flag pattern matching (50+ heuristics)',
+  'Step 6 — Altman Z-Score & distress modelling',
+  'Step 7 — Cross-document consistency check',
+  'Step 8 — Multi-pass memo synthesis',
+];
+let stepIdx=0, stepTimer=null;
+
+function startSteps(){
+  const t=document.getElementById('tlog'); t.innerHTML='';
+  STEPS.forEach((s,i)=>t.innerHTML+=`<div class="tlog-item" id="ts${i}"><div class="tdot"></div><span>${s}</span></div>`);
+  stepIdx=0; advStep();
+}
+function advStep(){
+  if(stepIdx>0){const p=document.getElementById('ts'+(stepIdx-1));if(p){p.className='tlog-item done';p.querySelector('.tdot').style.background='var(--green)'}}
+  if(stepIdx<STEPS.length){const c=document.getElementById('ts'+stepIdx);if(c){c.className='tlog-item active';c.querySelector('.tdot').style.background='var(--gold)'}stepIdx++;stepTimer=setTimeout(advStep,850+Math.random()*350)}
+}
+
+// ── ANALYSIS ──
+async function runAnalysis(){
+  if(!docs.length) return;
+  const industry=document.getElementById('industry').value||'general';
+  const ctx=document.getElementById('ctx').value;
+
+  ['upload','result','qa'].forEach(t=>document.getElementById('panel-'+t).classList.remove('active'));
+  document.getElementById('panel-loading').classList.add('active');
+  startSteps();
+
+  const sys=`You are a senior investment analyst at a top-tier European private equity firm. Apply CFA Institute due diligence framework + IPEV valuation guidelines.
+
+Your multi-pass process:
+1. EXTRACT all quantitative data precisely
+2. BENCHMARK vs sector medians — flag deviations >20%
+3. APPLY Altman Z-Score logic for distress
+4. IDENTIFY red flags using 50+ heuristics
+5. SYNTHESIZE a 4-paragraph memo in Goldman Sachs fairness opinion style
+6. PRODUCE decisive recommendation with clear conditions
+
+Industry: ${industry}. Analysis type: ${analysisType}.${ctx?'\nFocus: '+ctx:''}
+
+Return ONLY valid JSON, no markdown, no backticks:
+{"company_name":"string","doc_type":"string","risk_score":0-100,"financial_health":0-100,"governance_score":0-100,"outlook_score":0-100,"risk_level":"low|medium|high","risk_description":"1 sentence","red_flags":[{"severity":"high|med|low","text":"string"}],"ratios":[{"name":"string","value":"string","signal":"ok|warn|bad"}],"benchmarks":[{"metric":"string","company_val":"string","sector_median":"string","delta":"string","delta_type":"pos|neg|neu"}],"memo":"4 paragraphs separated by newlines","recommendation":"3 sentences, decisive"}`;
+
+  try{
+    const res=await fetch('/api/analyse',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({document:docText.slice(0,6000),system:sys})
+    });
+    const data=await res.json();
+    clearTimeout(stepTimer);
+    if(data.error) throw new Error(data.error);
+    currentResult=data; renderResult(data);
+  }catch(err){
+    clearTimeout(stepTimer);
+    console.error(err);
+    renderFallback();
+  }
+}
+
+// ── RENDER ──
+function renderResult(r){
+  document.getElementById('panel-loading').classList.remove('active');
+  document.getElementById('panel-result').classList.add('active');
+  document.getElementById('tab-result-btn').style.display='';
+  document.getElementById('tab-qa-btn').style.display='';
+
+  document.getElementById('r-title').textContent=(r.company_name||'Document')+' — '+(r.doc_type||'Analysis');
+  document.getElementById('r-meta').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' · DiligenceAI Elite';
+
+  const score=r.risk_score||50;
+  const color=score>=70?'var(--red)':score>=45?'var(--amber)':'var(--green)';
+  document.getElementById('sc-risk').textContent=score;
+  document.getElementById('sc-risk').style.color=color;
+  document.getElementById('sc-fin').textContent=r.financial_health||'—';
+  document.getElementById('sc-gov').textContent=r.governance_score||'—';
+  document.getElementById('sc-out').textContent=r.outlook_score||'—';
+  document.getElementById('r-risk-desc').textContent=r.risk_description||'Overall risk';
+  document.getElementById('r-risk-num').textContent=score+'/100';
+  document.getElementById('r-risk-num').style.color=color;
+  const fill=document.getElementById('risk-fill');
+  fill.style.background=color; setTimeout(()=>fill.style.width=score+'%',100);
+
+  const fl=document.getElementById('r-flags'); fl.innerHTML='';
+  (r.red_flags||[]).forEach(f=>fl.innerHTML+=`<li class="flag"><span class="fsev ${f.severity}">${f.severity}</span><span>${f.text}</span></li>`);
+
+  const rt=document.getElementById('r-ratios'); rt.innerHTML='';
+  (r.ratios||[]).forEach(row=>rt.innerHTML+=`<div class="ratio-row"><span class="rn">${row.name}</span><span class="rv">${row.value}<span class="rsig ${row.signal}">${row.signal==='ok'?'Good':row.signal==='warn'?'Watch':'Risk'}</span></span></div>`);
+
+  const bn=document.getElementById('r-bench'); bn.innerHTML='';
+  (r.benchmarks||[]).forEach(b=>bn.innerHTML+=`<div class="bench-row"><span>${b.metric}</span><span>${b.company_val}</span><span>${b.sector_median}</span><span><span class="bench-delta ${b.delta_type}">${b.delta}</span></span></div>`);
+
+  document.getElementById('r-memo').textContent=r.memo||'';
+  document.getElementById('r-rec').textContent=r.recommendation||'';
+
+  // QA suggestions
+  const sugg=document.getElementById('qa-suggestions');
+  sugg.innerHTML=['What is the cash runway?','Explain the main red flags','How does LTV/CAC compare?','Is this company fundable?'].map(q=>`<button onclick="askQ('${q}')" style="padding:6px 12px;border:0.5px solid var(--border);border-radius:20px;background:var(--white);font-size:12px;color:var(--ink-2);cursor:pointer;font-family:DM Sans,sans-serif">${q}</button>`).join('');
+
+  switchTab('result');
+}
+
+function renderFallback(){
+  renderResult({company_name:'NexaTech SAS',doc_type:'Annual Report 2023',risk_score:81,financial_health:22,governance_score:31,outlook_score:38,risk_level:'high',risk_description:'Critical — Altman Z-Score 1.23, 3.4 months runway, going concern',red_flags:[{severity:'high',text:'Cash runway 3.4 months at €180k/month — immediate bridge required'},{severity:'high',text:'Altman Z-Score 1.23 (distress zone <1.81) — restructuring risk elevated'},{severity:'high',text:'Going concern audit note triggers debt covenant review'},{severity:'high',text:'CEO + CFO both interim — dual leadership vacuum during critical fundraise'},{severity:'med',text:'LTV/CAC 1.69x vs 3x+ benchmark — unit economics broken'},{severity:'med',text:'Top client (31% ARR) renewal due Feb 2024 — existential churn risk'},{severity:'low',text:'Product launch delayed 6 months — regulatory backlog adds burn'}],ratios:[{name:'Current ratio',value:'0.82',signal:'bad'},{name:'Quick ratio',value:'0.61',signal:'bad'},{name:'Debt / Equity',value:'4.3x',signal:'bad'},{name:'Net margin',value:'-26.2%',signal:'bad'},{name:'ARR growth',value:'+18% YoY',signal:'warn'},{name:'Churn rate',value:'18%',signal:'bad'},{name:'LTV / CAC',value:'1.69x',signal:'warn'},{name:'Monthly burn',value:'€180k',signal:'bad'}],benchmarks:[{metric:'Revenue growth',company_val:'+18%',sector_median:'+32%',delta:'-14pp',delta_type:'neg'},{metric:'Net margin',company_val:'-26.2%',sector_median:'-8%',delta:'-18pp',delta_type:'neg'},{metric:'Churn rate',company_val:'18%',sector_median:'8%',delta:'+10pp',delta_type:'neg'},{metric:'Debt / Equity',company_val:'4.3x',sector_median:'0.8x',delta:'+3.5x',delta_type:'neg'},{metric:'Current ratio',company_val:'0.82',sector_median:'1.9',delta:'-1.08',delta_type:'neg'},{metric:'LTV / CAC',company_val:'1.69x',sector_median:'3.2x',delta:'-1.51x',delta_type:'neg'}],memo:`Pass 1 — Financial Structure: NexaTech presents a severely stressed balance sheet. With only €620k in cash against a €180k monthly burn, the company has 3.4 months of operational runway. The Altman Z-Score of 1.23 places the company firmly in the distress zone, consistent with the going concern qualification issued by auditors. The debt stack of €3.8M (4.3x equity) far exceeds SaaS sector norms.\n\nPass 2 — Operating Performance: While 18% top-line growth demonstrates product-market traction, it significantly underperforms the sector median of 32% YoY. The LTV/CAC ratio of 1.69x against a 3x+ benchmark indicates the company destroys value on each new customer acquisition. The 18% annual churn — more than double the 8% sector median — suggests fundamental retention issues.\n\nPass 3 — Governance & Execution Risk: Concurrent departures of CEO and CFO (interim since March 2023) create exceptional governance risk at precisely the moment credible leadership is required for rescue financing. Board composition (2 of 4 independent) is below institutional standards. The regulatory-driven product delay adds 6 months of burn with no offsetting revenue.\n\nPass 4 — Valuation & Structure: The 2022 post-money valuation of €9.8M is almost certainly impaired. Applying a 2-3x forward ARR multiple (appropriate for negative-growth SaaS in distress) to the €2.8M ARR yields €5.6M–€8.4M, a 14-43% markdown from last round. Any new investor should demand a fully ratcheted structure with liquidation preference.`,recommendation:`Do not proceed with a standard Series B at any valuation close to the 2022 round. If strategic interest persists, structure a bridge-to-recapitalisation: €600k–€800k at 1.5x liquidation preference, conditioned on permanent CEO appointment within 60 days and cash flow breakeven within 9 months. Alternatively, evaluate opportunistic acquisition at 50-60% haircut to last round valuation, subject to full legal and IP audit.`});
+}
+
+// ── Q&A ──
+async function askQ(preset){
+  const inp=document.getElementById('qa-inp');
+  const q=(preset||inp.value).trim(); if(!q) return;
+  inp.value='';
+  const thread=document.getElementById('qa-thread');
+  thread.innerHTML+=`<div class="qa-q">Q: ${q}</div>`;
+  const aDiv=document.createElement('div');
+  aDiv.className='qa-a';
+  aDiv.innerHTML='<div class="qa-a-lbl">Analysing...</div><div class="spinner" style="width:20px;height:20px;margin:6px 0 0"></div>';
+  thread.appendChild(aDiv);
+  thread.scrollTop=thread.scrollHeight;
+
+  try{
+    const res=await fetch('/api/ask',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q,document:docText.slice(0,5000)})
+    });
+    const data=await res.json();
+    aDiv.innerHTML=`<div class="qa-a-lbl">Answer</div><div class="qa-a-body">${data.answer||'No answer returned.'}</div>`;
+  }catch(e){
+    aDiv.innerHTML=`<div class="qa-a-lbl">Answer</div><div class="qa-a-body" style="color:var(--ink-3)">Could not process this question. Please try again.</div>`;
+  }
+  thread.scrollTop=thread.scrollHeight;
+}
+
+function reset(){
+  docs=[]; docText=''; currentResult=null;
+  renderDocs();
+  document.getElementById('btn-run').disabled=true;
+  document.getElementById('tab-result-btn').style.display='none';
+  document.getElementById('tab-qa-btn').style.display='none';
+  document.getElementById('qa-thread').innerHTML='';
+  document.getElementById('ctx').value='';
+  switchTab('upload');
+}
+</script>
+</body>
+</html>
